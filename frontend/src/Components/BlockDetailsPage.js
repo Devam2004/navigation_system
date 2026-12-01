@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import axios from 'axios';
+import { Link, useParams } from 'react-router-dom';
+import { getLocation } from '../api';
 
 const BlockDetailsPage = () => {
   const { blockName } = useParams();
   const [details, setDetails] = useState(null);
+  const [status, setStatus] = useState('loading');
   const [issue, setIssue] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     const fetchBlockDetails = async () => {
-      try {
-        const response = await axios.get(`http://localhost:5000/api/locations/${encodeURIComponent(blockName)}`);
-        setDetails(response.data);
-      } catch (error) {
-        console.error('Error fetching block details:', error);
-      }
+      setStatus('loading');
+      const data = await getLocation(blockName);
+      setDetails(data);
+      setStatus(data ? 'ready' : 'missing');
     };
 
     fetchBlockDetails();
@@ -30,6 +29,17 @@ const BlockDetailsPage = () => {
     }
   };
 
+  if (status === 'missing') {
+    return (
+      <div style={styles.loadingContainer}>
+        <p style={styles.loadingText}>
+          Details for <strong>{blockName}</strong> aren't available yet.
+        </p>
+        <Link to="/" style={styles.backLink}>← Back to map</Link>
+      </div>
+    );
+  }
+
   if (!details) {
     return (
       <div style={styles.loadingContainer}>
@@ -41,6 +51,7 @@ const BlockDetailsPage = () => {
 
   return (
     <div style={styles.page}>
+      <Link to="/" style={styles.backLink}>← Back to map</Link>
       <h1 style={styles.title}>{details.name}</h1>
 
       <div style={styles.card}>
@@ -189,6 +200,12 @@ const styles = {
     fontSize: '1.3rem',
     marginTop: '15px',
     color: '#666',
+  },
+  backLink: {
+    color: '#3498db',
+    textDecoration: 'none',
+    fontWeight: '600',
+    marginTop: '10px',
   },
   loader: {
     border: '6px solid #f3f3f3',

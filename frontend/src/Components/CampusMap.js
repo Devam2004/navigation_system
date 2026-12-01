@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import 'leaflet-routing-machine';
 import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
-import axios from 'axios';
+import { getLocations } from '../api';
 import { useNavigate } from 'react-router-dom';
 
 const locations = [
@@ -79,9 +79,9 @@ const CampusMap = () => {
   useEffect(() => {
     const fetchAllBlockDetails = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/locations');
+        const data = await getLocations();
         const map = {};
-        response.data.forEach(block => {
+        data.forEach(block => {
           map[block.name] = block;
         });
         setBlockDetailsMap(map);
