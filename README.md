@@ -75,3 +75,9 @@ npm start                 # http://localhost:3000
 ```
 
 Allow location access in the browser so the app can route from where you are.
+
+## Deployment
+
+The frontend works on its own: building data is bundled in `frontend/src/data/locations.json`, so the deployed site needs no backend. To serve data from the API instead, deploy the backend and set `REACT_APP_API_URL` (e.g. `https://your-api.example.com`) in the frontend's environment. If the API is unreachable, the app falls back to the bundled data.
+
+`frontend/vercel.json` rewrites every path to `index.html`, so links like `/block-details/F%20Block` work when opened directly or refreshed.
